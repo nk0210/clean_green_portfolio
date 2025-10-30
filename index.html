@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portfolio - Clean and Green Energy</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #059669; /* Emerald Green */
+            --secondary: #374151; /* Gray 700 */
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6; /* Light gray background */
+        }
+        .sidebar {
+            background-color: white;
+            box-shadow: 2px 0 5px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s ease;
+            z-index: 20; 
+            position: fixed;
+            width: 280px;
+            height: 100vh;
+            top: 0;
+            left: 0;
+            transform: translateX(-100%);
+        }
+        .sidebar.open {
+            transform: translateX(0);
+        }
+        /* --- Menu Button Styling Update --- */
+        .menu-btn {
+            position: fixed;
+            top: 1.5rem;
+            left: 1.5rem;
+            z-index: 30; /* Highest z-index */
+            background-color: var(--primary);
+            color: white;
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1),
+                        0 2px 4px -2px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s;
+        }
+        .menu-btn.open {
+            /* Hide the hamburger icon when sidebar is open */
+            opacity: 0;
+            pointer-events: none;
+        }
+        
+        .overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 19; /* Between menu-btn and sidebar */
+        }
+        .overlay.show {
+            display: block;
+        }
+        .nav-link {
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+        .nav-link.active, .nav-link:hover {
+            background-color: #ecfdf5; /* Lightest Emerald */
+            color: var(--primary);
+            border-left: 4px solid var(--primary);
+            font-weight: 600;
+        }
+        .content-section {
+            display: none;
+            animation: fadeIn 0.5s ease-out;
+        }
+        .content-section.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Style for Block Diagram Boxes */
+        .block-box {
+            background-color: #fff;
+            color: var(--secondary);
+            border: 2px solid #34d399; /* Light Green Border */
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            text-align: center;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s;
+        }
+        /* Global Vertical Arrow Styling */
+        .arrow {
+            color: var(--secondary);
+            font-size: 1.5rem;
+            margin: 0.5rem 0; /* Vertical margin for spacing */
+            line-height: 1;
+            text-align: center;
+        }
+        .main-content {
+            padding: 2rem;
+            transition: margin-left 0.3s ease;
+        }
+        /* On larger screens (md breakpoint), shift content when sidebar is open */
+        @media (min-width: 768px) {
+            .main-content.sidebar-open {
+                margin-left: 280px; /* Match sidebar width */
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+
+    <button id="menu-toggle-btn" class="menu-btn" onclick="toggleSidebar()">
+        <svg class="w-6 h-6 menu-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+        </svg>
+        <svg class="w-6 h-6 close-icon hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+        </svg>
+    </button>
+
+    <div class="overlay" onclick="toggleSidebar()"></div>
+
+    <aside class="sidebar">
+        <div class="p-8 pb-4 border-b flex justify-between items-center">
+            <div>
+                <h1 class="text-4xl font-extrabold text-gray-800">Portfolio</h1>
+                <p class="text-sm text-gray-500 mt-1">Clean and Green Energy</p>
+            </div>
+            <button class="lg:hidden text-gray-500 hover:text-gray-800" onclick="toggleSidebar()">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+        </div>
+        <nav class="p-4 space-y-2">
+            <a id="nav-home" onclick="showContent('home', this)" class="nav-link flex items-center p-3 rounded-lg active">
+                <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
+                </svg>
+                Home
+            </a>
+            <a id="nav-activity1" onclick="showContent('activity1', this)" class="nav-link flex items-center p-3 rounded-lg">
+                <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                Activity 1: Hybrid PV-Wind
+            </a>
+            <a id="nav-activity2" onclick="showContent('activity2', this)" class="nav-link flex items-center p-3 rounded-lg">
+                <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 18.657A8 8 0 016.343 7.343S7 9 9 10c-2 3-3 4.5-3 4.5s1.5 2 3.5 2.5l-.25 1c-1.5 0-3 0-3 0s-.5-1-1-1.5 0-2 0-2.5c0-.5-1-1-1-1.5s.5-1 1-1.5 0-2 0-2.5c0-.5-1-1-1-1.5s.5-1 1-1.5c.5-.5 1-1 1-1.5s-.5-1-1-1.5m0 9a8 8 0 01-11.314-11.314"></path></svg>
+                Activity 2: Biomass Biogas System
+            </a>
+            <a id="nav-activity3" onclick="showContent('activity3', this)" class="nav-link flex items-center p-3 rounded-lg">
+                <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path></svg>
+                Activity 3: OTEC System
+            </a>
+        </nav>
+        <div class="absolute bottom-4 w-full px-8">
+            <p class="text-xs text-gray-400">©By Navneet Kumar Verma(RA2311003011070)</p>
+        </div>
+    </aside>
+
+    <main id="main-area" class="main-content">
+        <div class="max-w-4xl mx-auto py-8">
+
+            <section id="home" class="content-section active">
+                <div class="flex flex-col items-center justify-center min-h-screen text-center">
+                    <h1 class="text-5xl md:text-7xl font-extrabold text-gray-800 mb-6 leading-tight">
+                        Clean and Green Energy
+                    </h1>
+                    <p class="text-2xl md:text-3xl text-emerald-600 font-semibold mb-2">
+                        Navneet Kumar Verma
+                    </p>
+                    <p class="text-xl md:text-2xl text-gray-600 font-medium mb-4">
+                        RA2311003011070
+                    </p>
+                    <p class="text-lg text-gray-500 max-w-2xl">
+                        Exploring sustainable energy solutions through innovative design and implementation
+                    </p>
+                    </div>
+            </section>
+
+            <section id="activity1" class="content-section bg-white p-6 md:p-10 rounded-xl shadow-lg">
+                <h2 class="text-3xl font-bold text-gray-800 border-b pb-4 mb-6">Activity 1: Hybrid PV-Wind System for a Rural Health Clinic</h2>
+                <p class="text-lg text-gray-600 mb-6">Design of a standalone (off-grid) hybrid renewable energy system combining Solar Photovoltaic (PV) and Wind Turbines to ensure reliable power for a critical rural health clinic.</p>
+
+                <h3 class="text-xl font-semibold text-gray-700 mb-4">Block Diagram</h3>
+                <div class="diagram-flow flex flex-col items-center p-6 bg-gray-100 rounded-lg shadow-inner border border-gray-200">
+                    <div class="flex justify-center space-x-8 w-full">
+                        <div class="flex flex-col items-center">
+                            <div class="block-box bg-yellow-100">Solar PV Array</div>
+                            <span class="arrow">&darr;</span>
+                            <div class="block-box">Solar Charge Controller</div>
+                        </div>
+                        <div class="flex flex-col items-center">
+                            <div class="block-box bg-blue-100">Wind Turbine Generator</div>
+                            <span class="arrow">&darr;</span>
+                            <div class="block-box">Wind Charge Controller</div>
+                        </div>
+                    </div>
+                    <span class="arrow text-2xl">&darr; (Combined DC Power)</span>
+                    <div class="block-box bg-red-100">Battery Storage Bank (Deep Cycle)</div>
+                    <span class="arrow">&darr;</span>
+                    <div class="block-box">Off-Grid Inverter</div>
+                    <span class="arrow">&darr; (AC Power)</span>
+                    <div class="block-box bg-green-100">AC Distribution Panel (Clinic Loads)</div>
+                    <span class="arrow text-2xl">&uarr;&darr; (Optional Backup)</span>
+                    <div class="block-box">Diesel Generator (Emergency Backup)</div>
+                </div>
+
+                <h3 class="text-xl font-semibold text-gray-700 mt-8 mb-4">Explanation</h3>
+                <div class="text-gray-700 leading-relaxed text-justify">
+                    <p class="mb-2">
+                        Source of Energy: The system utilizes two complementary sources: *Solar Irradiance* (generating electricity when the sun is shining) and *Wind Kinetic Energy* (generating power based on wind speed). The combination ensures power generation even when one resource is unavailable (e.g., no sun at night or on cloudy/calm days).
+                    </p>
+                    <p class="mb-2">
+                        Conversion Process: The *Solar PV Array* converts light directly into DC power. The *Wind Turbine* converts the rotational kinetic energy of the blades into DC power via a generator. Both DC sources are managed by their respective *Charge Controllers* to regulate voltage and current before feeding it into the central *Battery Storage Bank. The battery provides stable power continuity. Finally, the **Off-Grid Inverter* converts the stored DC power into usable AC power for the health clinic's equipment.
+                    </p>
+                    <p class="mb-2">
+                        Output/Utilization: The output is *stable, reliable AC power* for critical medical loads (lighting, refrigeration for vaccines, communications, diagnostic equipment). The system is designed to be *off-grid (standalone)*, providing complete energy autonomy. An optional Diesel Generator provides emergency power assurance.
+                    </p>
+                    <p>
+                        Real-World Application Relevance: This hybrid design is crucial for *rural health clinics* or remote sites where grid connection is unreliable or non-existent. The redundancy (PV covers sunny days, wind covers cloudy/night conditions) ensures maximum *uptime and reliability*, which is vital for vaccine storage and emergency medical services, directly contributing to public health and development goals.
+                    </p>
+                </div>
+            </section>
+
+            <section id="activity2" class="content-section bg-white p-6 md:p-10 rounded-xl shadow-lg">
+                <h2 class="text-3xl font-bold text-gray-800 border-b pb-4 mb-6">Activity 2: Biomass-Based Biogas Generation System (100-Cattle Dairy Farm)</h2>
+                <p class="text-lg text-gray-600 mb-6">Design and architectural overview of an *Anaerobic Digestion (AD)* plant to convert the manure of 100 cattle into usable biogas (for cooking/electricity) and nutrient-rich bio-slurry (fertilizer).</p>
+
+                <h3 class="text-xl font-semibold text-gray-700 mb-4">Block Diagram / Architecture (Floating Drum Biogas Plant)</h3>
+                <div class="diagram-flow flex flex-col items-center p-6 bg-gray-100 rounded-lg shadow-inner border border-gray-200">
+                    <div class="block-box bg-red-200">Biomass Feedstock (100 Cattle Manure + Water)</div>
+                    <span class="arrow">&darr;</span>
+                    <div class="block-box">Mixing Tank / Inlet Chamber</div>
+                    <span class="arrow">&darr; (Slurry Flow)</span>
+                    <div class="block-box bg-yellow-100">Anaerobic Digester (Retention Time ~30 days)</div>
+                    <span class="arrow text-2xl">&uarr; (Gas Collection)</span>
+                    <div class="block-box bg-green-100">Floating Gas Holder (Biogas Storage: Methane, $\text{CH}_4$)</div>
+                    
+                    <div class="flex justify-between w-full max-w-sm mt-4">
+                        <div class="flex flex-col items-center">
+                             <span class="arrow text-2xl text-transparent sm:rotate-90 sm:text-gray-700 sm:m-0">&darr;</span> <div class="block-box">Gas Purification / Compressor</div>
+                            <span class="arrow text-2xl text-transparent sm:rotate-90 sm:text-gray-700 sm:m-0">&darr;</span>
+                            <div class="block-box">Biogas Utilization (Cooking / Generator Set)</div>
+                        </div>
+                        <div class="flex flex-col items-center">
+                            <span class="arrow text-2xl">&darr; (Effluent Discharge)</span>
+                            <div class="block-box bg-blue-100">Outlet Chamber / Slurry Drying Beds</div>
+                            <span class="arrow">&darr;</span>
+                            <div class="block-box">Fertilizer Output (Nutrient-rich Bio-Slurry)</div>
+                        </div>
+                    </div>
+                </div>
+
+                <h3 class="text-xl font-semibold text-gray-700 mt-8 mb-4">Explanation 🐄🌱</h3>
+                <div class="text-gray-700 leading-relaxed text-justify">
+                    <p class="mb-2">
+                        Source of Energy: The primary feedstock is *Animal Manure* (biomass), supplemented by water to achieve the optimal slurry consistency. This is a continuous, self-renewing energy source on a dairy farm.
+                    </p>
+                    <p class="mb-2">
+                        Conversion Process: The manure slurry is fed into the *Anaerobic Digester* (a large, sealed tank). Here, specialized anaerobic bacteria break down the organic material in the absence of oxygen ($\text{O}_2$) over a retention time of typically 20 to 50 days. This decomposition process produces *biogas, primarily composed of **Methane ($\text{CH}_4$)* and Carbon Dioxide ($\text{CO}_2$). The biogas rises and is collected under a *Floating Gas Holder*.
+                    </p>
+                    <p class="mb-2">
+                        Output/Utilization: The system yields two main outputs: *Biogas* (used directly for cooking/heating on the farm or to fuel a generator for electricity) and *Bio-Slurry* (the nutrient-rich residual effluent). The slurry is dewatered on drying beds and used as a superior, organic fertilizer, replacing chemical fertilizers and completing the nutrient cycle.
+                    </p>
+                    <p>
+                        Real-World Application Relevance: For a 100-cattle farm, this system creates a *circular economy. It provides **clean energy* and *organic fertilizer, significantly lowering operating costs. Crucially, it manages waste effectively, reducing the release of uncaptured **Methane* (a potent greenhouse gas) from open manure piles, thereby serving as a major climate change mitigation strategy for the agriculture sector.
+                    </p>
+                </div>
+            </section>
+
+            <section id="activity3" class="content-section bg-white p-6 md:p-10 rounded-xl shadow-lg">
+                <h2 class="text-3xl font-bold text-gray-800 border-b pb-4 mb-6">Activity 3: Ocean Thermal Energy Conversion (OTEC) System</h2>
+                <p class="text-lg text-gray-600 mb-6">Block diagram of an Open-Cycle OTEC system for simultaneous electricity production and freshwater generation, harnessing the ocean's thermal gradient.</p>
+
+                <h3 class="text-xl font-semibold text-gray-700 mb-4">Block Diagram (Open-Cycle OTEC)</h3>
+                <div class="diagram-flow flex flex-col items-center p-6 bg-gray-100 rounded-lg shadow-inner border border-gray-200">
+                    <div class="block-box bg-red-200">Warm Surface Water Intake</div>
+                    <span class="arrow">&darr;</span>
+                    <div class="block-box">Flash Evaporator (Low Pressure Vacuum)</div>
+                    <span class="arrow">&darr; (Steam Flow)</span>
+                    <div class="block-box">Low-Pressure Steam Turbine (Electricity Generation)</div>
+                    <span class="arrow">&darr; (Exhaust Steam)</span>
+                    <div class="block-box bg-blue-200">Cold Deep Water Intake</div>
+                    <span class="arrow">&darr;</span>
+                    <div class="block-box">Condenser (Steam $\to$ Freshwater)</div>
+                    <span class="arrow">&darr;</span>
+                    <div class="block-box bg-green-100">Desalinated Freshwater Output</div>
+                </div>
+
+                <h3 class="text-xl font-semibold text-gray-700 mt-8 mb-4">Explanation</h3>
+                <div class="text-gray-700 leading-relaxed text-justify">
+                    <p class="mb-2">
+                        Source of Energy: OTEC utilizes the thermal gradient between warm surface seawater heated by the sun and cold deep seawater pumped from depths greater than 1,000 meters. The temperature difference drives the process.
+                    </p>
+                    <p class="mb-2">
+                        Conversion Process: In the Open-Cycle OTEC process diagrammed, warm surface seawater is drawn into a low-pressure Flash Evaporator, where the reduced pressure causes the water to "flash" into low-pressure steam. This steam then drives a turbine to produce Electricity. The spent steam is then condensed using the extremely cold deep water drawn from the ocean floor. This condensation yields clean, desalinated water.
+                    </p>
+                    <p class="mb-2">
+                        Output/Utilization: The primary outputs are stable, baseload electricity (since the thermal gradient is constant) and the co-product of potable freshwater (desalination). The cold, nutrient-rich deep water discharge can also be used for aquaculture or cooling purposes.
+                    </p>
+                    <p>
+                        Real-World Application Relevance: OTEC systems are highly relevant for tropical and sub-tropical island nations that have a stable thermal gradient close to their coasts. They offer a unique, non-intermittent (baseload) source of renewable energy and simultaneously address critical freshwater scarcity issues, providing genuine energy and water independence where conventional resources are limited.
+                    </p>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <script>
+        const menuBtn = document.getElementById('menu-toggle-btn');
+        const menuIcon = menuBtn.querySelector('.menu-icon');
+        const closeIcon = menuBtn.querySelector('.close-icon');
+        const mainContent = document.getElementById('main-area');
+
+        function toggleSidebar() {
+            const sidebar = document.querySelector('.sidebar');
+            const overlay = document.querySelector('.overlay');
+            
+            // Toggle Sidebar and Overlay classes
+            sidebar.classList.toggle('open');
+            overlay.classList.toggle('show');
+
+            // Toggle Menu Button Classes for visual feedback
+            menuBtn.classList.toggle('open');
+            
+            // Toggle icon visibility (Hamburger vs. X)
+            menuIcon.classList.toggle('hidden');
+            closeIcon.classList.toggle('hidden');
+
+            // Adjust main content margin for desktop view when sidebar opens/closes
+            if (window.innerWidth >= 768) {
+                // Apply sidebar-open class if the sidebar is open, remove it if closed
+                const isSidebarOpen = sidebar.classList.contains('open');
+                if (isSidebarOpen) {
+                    mainContent.classList.add('sidebar-open');
+                } else {
+                    mainContent.classList.remove('sidebar-open');
+                }
+            }
+        }
+
+        function showContent(activityId, element) {
+            // Remove 'active' class from all content sections
+            document.querySelectorAll('.content-section').forEach(section => {
+                section.classList.remove('active');
+            });
+
+            // Remove 'active' class from all navigation links
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+            });
+
+            // Add 'active' class to the selected content section
+            const selectedSection = document.getElementById(activityId);
+            if (selectedSection) {
+                selectedSection.classList.add('active');
+            }
+
+            // Add 'active' class to the clicked navigation link (if provided)
+            if (element) {
+                element.classList.add('active');
+            }
+
+            // Close sidebar if open (for mobile navigation)
+            const sidebar = document.querySelector('.sidebar');
+            if (sidebar.classList.contains('open')) {
+                toggleSidebar();
+            }
+            
+            // Scroll to top
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Initialize: Show Home content on load
+        document.addEventListener('DOMContentLoaded', () => {
+            showContent('home', document.getElementById('nav-home'));
+        });
+
+        // Re-adjust margin on resize if needed (important for desktop alignment)
+        window.addEventListener('resize', () => {
+            // Ensure margin is zero on mobile
+            if (window.innerWidth < 768) {
+                 mainContent.classList.remove('sidebar-open');
+            }
+            // If sidebar is open on desktop, ensure the margin is applied after resize
+            const sidebar = document.querySelector('.sidebar');
+            if (window.innerWidth >= 768 && sidebar.classList.contains('open')) {
+                mainContent.classList.add('sidebar-open');
+            }
+        });
+    </script>
+</body>
+</html>
